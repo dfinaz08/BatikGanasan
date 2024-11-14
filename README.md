@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
@@ -64,3 +65,7 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+=======
+# updateprojek
+guys, dipercepat projekannya. yang harus digarap. Dafina (melanjutkan proses dari barang yang ada di cart ke checkout maupun yang langsung checkout), Dimas (benerin tampilan registrasi dan login, bikin menu profile di user), Alva ( Payment gateway dan live chat), Ardian( dashboard admin, rekap pendapatan, tampilan user bagian custom)
+>>>>>>> c8c41fa07ec6bd783a3fb98466b67a1bc1512884
