@@ -1,11 +1,34 @@
+<style>
+    footer.ftco-footer {
+        padding: 0px 0;
+        /* Kurangi jarak padding keseluruhan */
+        margin-top: 90px;
+        /* Sesuaikan dengan kebutuhan */
+    }
+
+    .ftco-footer-widget {
+        margin-bottom: 15px;
+        /* Kurangi jarak antar widget */
+    }
+
+    .row.mb-5 {
+        margin-bottom: 0px !important;
+        /* Kurangi margin bawah dari row */
+    }
+
+    .block-23 ul li {
+        margin-bottom:0px;
+        /* Kurangi jarak antar elemen kontak */
+    }
+</style>
 <footer class="ftco-footer ftco-section">
     <div class="container">
         <div class="row">
-            <div class="mouse">
+            {{-- <div class="mouse">
                 <a href="#" class="mouse-icon">
                     <div class="mouse-wheel"><span class="ion-ios-arrow-up"></span></div>
                 </a>
-            </div>
+            </div> --}}
         </div>
         <div class="row mb-5">
             <div class="col-md">

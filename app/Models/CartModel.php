@@ -18,9 +18,14 @@ class CartModel extends Model
     {
         return $this->hasOne('App\Models\User','id','id'); //kenapa id dan id, karena di tabel users primary nya id dan di tabel cart masih tetap id(sebagai foreign key)
     }
-    public function produk()
+    public function barang()
     {
         return $this->hasOne('App\Models\BarangModel','id_barang','id_barang'); //karena di cart masih (id_barang) sebagai foreign key
+    }
+
+    public function pesanan()
+    {
+        return $this->hasMany('App\Models\PesananModel','id_pesanan','id_pesanan'); //karena di cart masih (id_barang) sebagai foreign key
     }
 
 }

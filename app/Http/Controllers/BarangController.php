@@ -9,7 +9,7 @@ use App\Models\Kategori;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use App\Models\CartModel;
-
+use App\Models\CustomProdukModel;
 
 class BarangController extends Controller
 {
@@ -25,20 +25,18 @@ class BarangController extends Controller
         $kategori = KategoriModel::all();
 
         $user = Auth::user();
-
         $user_id = $user->id;
         $count = CartModel::where('id', $user_id)->count();
         $product = BarangModel::where('nama_barang', $nama_barang)->firstOrFail(); //nama_barang dijadikan sebagai alamat barang, dengan menggunakan where. di models, id_barang tetaplah menjadi primary
         return view('Pelanggan.products.single', compact('product', 'count'));
     }
-    public function product_custom($nama_kategori)
+    public function product_custom($nama)
     {
-        $kategori = KategoriModel::where('nama_kategori', $nama_kategori)->firstOrFail(); //nama_barang dijadikan sebagai alamat barang, dengan menggunakan where. di models, id_barang tetaplah menjadi primary
+        $custom = CustomProdukModel::where('nama', $nama)->firstOrFail(); //nama_barang dijadikan sebagai alamat barang, dengan menggunakan where. di models, id_barang tetaplah menjadi primary
         $user = Auth::user();
-
         $user_id = $user->id;
         $count = CartModel::where('id', $user_id)->count();
-        return view('Pelanggan.Products.custome-single', compact('kategori', 'user', 'count'));
+        return view('Pelanggan.Products.custome-single', compact('custom', 'user', 'count'));
     }
     public function store(Request $request)
     {

@@ -12,17 +12,18 @@ class CartController extends Controller
 {
     public function allCart()
     {
-
-        if(Auth::id())
-        {
+        if (Auth::id()) {
             $user = Auth::user();
-
-            $user_id=$user->id;
-            $count = CartModel::where('id',$user_id)->count();
-            $cart = CartModel::where('id',$user_id)->get();
+            $user_id = $user->id;
+            $count = CartModel::where('id', $user_id)->count();
+            $cart = CartModel::where('id', $user_id)->get();
+                $barang = $cart->first() ? $cart->first()->barang : null;
+        return view('Pelanggan.cart.cart', compact('count', 'cart','barang'));
+        }else{
+            return redirect()->back()->with('keranjang anda kosong');
         }
-        return view('Pelanggan.cart.cart',compact('count','cart'));
     }
+
     public function AddToCart($nama_barang, Request $request)
     {
         // Cari barang berdasarkan nama_barang
@@ -56,41 +57,21 @@ class CartController extends Controller
         $data->id_barang = $barang->id_barang; // Menyimpan id_barang yang didapat dari hasil query
         $data->qty = $qty; // Menyimpan qty
         $data->sub_total = $sub_total; // Menyimpan sub_total yang dihitung
-
         // Simpan data ke database
         $data->save();
-
         return redirect()->back()->with('success', 'Barang berhasil ditambahkan ke keranjang!');
     }
     public function destroy($id)
     {
+        // Cari item cart berdasarkan id
         $cartItem = CartModel::findOrFail($id);
-        $cartItem->delete();
-
-        return response()->json(['success' => true]);
-    }
-    public function update(Request $request)
-    {
-        $request->validate([
-            'id_barang' => 'required|exists:cart,id_barang',
-            'quantity' => 'required|integer|min:1'
-        ]);
-
-        // Temukan item cart berdasarkan id_barang
-        $cartItem = CartModel::where('id_barang', $request->id_barang)->first();
 
         if ($cartItem) {
-            $cartItem->qty = $request->quantity;
-            $cartItem->sub_total = $cartItem->qty * $cartItem->produk->harga_barang;
-            $cartItem->save();
-
-            // Kirimkan data terbaru sub_total sebagai response JSON
-            return response()->json([
-                'sub_total' => $cartItem->sub_total,
-            ]);
+            $cartItem->delete(); // Hapus item dari database
+            return redirect()->back()->with('success', 'Item berhasil dihapus');
         }
 
-        return response()->json(['error' => 'Cart item not found'], 404);
+        return redirect()->back()->with('error', 'Item tidak ditemukan');
     }
 }
 

@@ -3,7 +3,7 @@
 @section('content')
 <div class="container">
     <h4>FORM CUSTOM</h4>
-    <form action="{{ route('custom.form') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('custom.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="mb-3">
             <label for="name" class="form-label">Nama Produk Custom</label>

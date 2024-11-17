@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('cart', function (Blueprint $table) {
             $table->bigIncrements('id_cart');
-            $table->integer('id_barang'); //kolom foreign key dari tabel barang
+            $table->unsignedBigInteger('id_barang'); //kolom foreign key dari tabel barang
             $table->unsignedBigInteger('id'); //id_user
             $table->enum('status', ['Ada', 'Tidak'])->default('Ada');
             $table->integer('qty');

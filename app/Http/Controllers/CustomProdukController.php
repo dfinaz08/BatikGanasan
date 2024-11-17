@@ -17,26 +17,25 @@ class CustomProdukController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_custom' => 'required|string|max:50',
+            'nama' => 'required|string|max:50',
             'deskripsi'=>'required|string|max:50',
             'catatan'=>'required|string|max:250',
         ]);
 
         CustomProdukModel::create([
-            'nama_custom' => $request->nama,
-            'deksripsi' => $request->deskripsi,
+            'nama' => $request->nama,
+            'deskripsi' => $request->deskripsi,
             'catatan' => $request->catatan,
         ]);
 
-        return redirect()->route('products.index')->with('success', 'Kategori berhasil ditambahkan.');
+        return redirect()->route('custom.index')->with('success', 'Produk Custom berhasil ditambahkan.');
     }
-    public function hapus($id_kategori)
+    public function hapus($id_custom)
     {
-        $kategori = CustomProdukModel::findOrFail($id_kategori);
-
+        $custom = CustomProdukModel::findOrFail($id_custom);
         // Soft delete pada data kategori
-        $kategori->delete();
+        $custom->delete();
 
-        return redirect()->route('products.index')->with('success', 'Kategori berhasil dihapus');
+        return redirect()->route('custom.index')->with('success', 'Kategori berhasil dihapus');
     }
 }

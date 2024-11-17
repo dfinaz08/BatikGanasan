@@ -1,10 +1,10 @@
 <section>
     <div class="product-grid">
-        @foreach ($kategori as $item)
+        @foreach ($custom as $custom)
             <div class="product-card">
-                <a href="/product-single/{{ $item->nama_kategori }}/custome">
+                <a href="/{{ $custom->nama }}/custome">
                     <div class="product-info">
-                        <h13 class="product-title">{{ $item->nama_kategori }}</h13></br>
+                        <h13 class="product-title">{{ $custom->nama }}</h13>
                     </div>
                 </a>
             </div>
