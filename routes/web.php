@@ -51,6 +51,10 @@ Route::group(['middleware' => ['auth', 'check_role:pelanggan']], function () {
     Route::get('/chat', function () {
         return view('Pelanggan.chat.chat');
     });
+
+    Route::post('/checkout/process', [PesananController::class, 'processPayment'])->name('checkout.process');
+    Route::post('/process-payment', [PesananController::class, 'processPayment'])->name('process.payment');
+    Route::post('/get-snap-token', [PesananController::class, 'getSnapToken'])->name('get.snap.token');
 });
 
 // ADMIN

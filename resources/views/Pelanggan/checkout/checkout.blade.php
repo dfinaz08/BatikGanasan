@@ -93,12 +93,13 @@
                                         <span
                                             style="color: black; font-size: 18px;">Rp{{ number_format($item->total_harga + 1000 + 500, 0, ',', '.') }}</span>
                                     </div>
-                                    <p><a href="#" class="btn btn-primary py-3 px-4 w-100">Bayar</a></p>
+                                    <form action="{{ route('checkout.process') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="total_harga" value="{{ $totalBelanja }}">
+                                        <button onclick="payNow()">Bayar Sekarang</button>
+                                    </form>
                                 </div>
                             </div>
-
-
-
                         </div>
                     </form><!-- END -->
                 </div>
@@ -106,11 +107,11 @@
         </div>
     </section>
 @endsection
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
 <script>
     function toggleDescription(button) {
         const fullDescription = button.previousElementSibling;
         const shortDescription = fullDescription.previousElementSibling;
-
         if (fullDescription.classList.contains('d-none')) {
             fullDescription.classList.remove('d-none');
             shortDescription.classList.add('d-none');
@@ -120,6 +121,41 @@
             shortDescription.classList.remove('d-none');
             button.textContent = 'Lihat Selengkapnya';
         }
+    }
+</script>
+<script>
+    function payNow() {
+        $.ajax({
+            url: '{{ route("process.payment") }}',
+            method: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                total_harga: {{ $totalHarga }},
+            },
+            success: function(response) {
+                snap.pay(response.snap_token, {
+                    onSuccess: function(result) {
+                        alert('Pembayaran berhasil!');
+                        console.log(result);
+                    },
+                    onPending: function(result) {
+                        alert('Pembayaran tertunda!');
+                        console.log(result);
+                    },
+                    onError: function(result) {
+                        alert('Pembayaran gagal!');
+                        console.log(result);
+                    },
+                    onClose: function() {
+                        alert('Anda menutup popup tanpa menyelesaikan pembayaran');
+                    }
+                });
+            },
+            error: function(xhr, status, error) {
+                console.error(error);
+                alert('Terjadi kesalahan saat memproses pembayaran.');
+            }
+        });
     }
 </script>
 

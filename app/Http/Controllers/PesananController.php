@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class PesananController extends Controller
 {
@@ -189,4 +191,122 @@ class PesananController extends Controller
 
         return view('Pelanggan.checkout.checkout', compact('produk', 'count'));
     }
+
+    public function processPayment(Request $request)
+    {
+        $user = Auth::user();
+        $totalHarga = $request->input('total_harga');
+
+        Log::info('Processing payment for user: ' . $user->id . ' with total: ' . $totalHarga);
+
+        // Validasi input
+        if (!$totalHarga || $totalHarga <= 0) {
+            Log::warning('Invalid total price: ' . $totalHarga);
+            return response()->json(['error' => 'Total harga tidak valid'], 400);
+        }
+
+        // Konfigurasi Midtrans
+        Config::$serverKey = config('midtrans.server_key');
+        Config::$isProduction = config('midtrans.is_production');
+        Config::$isSanitized = config('midtrans.is_sanitized');
+        Config::$is3ds = config('midtrans.is_3ds');
+
+        Log::info('Midtrans configuration set');
+
+        $orderId = 'ORDER-' . time() . '-' . $user->id;
+
+        // Hitung total dengan biaya tambahan
+        $biayaLayanan = 1000;
+        $biayaPengiriman = 500;
+        $totalWithFees = $totalHarga + $biayaLayanan + $biayaPengiriman;
+
+        $params = array(
+            'transaction_details' => array(
+                'order_id' => $orderId,
+                'gross_amount' => (int) $totalWithFees,
+            ),
+            'customer_details' => array(
+                'first_name' => $user->name,
+                'email' => $user->email,
+                'phone' => $user->phone ?? '',
+            ),
+            'item_details' => [
+                [
+                    'id' => 'ITEM1',
+                    'price' => (int) $totalHarga,
+                    'quantity' => 1,
+                    'name' => 'Total Pembelian',
+                ],
+                [
+                    'id' => 'ITEM2',
+                    'price' => $biayaLayanan,
+                    'quantity' => 1,
+                    'name' => 'Biaya Layanan',
+                ],
+                [
+                    'id' => 'ITEM3',
+                    'price' => $biayaPengiriman,
+                    'quantity' => 1,
+                    'name' => 'Biaya Pengiriman',
+                ],
+            ],
+        );
+
+        Log::info('Payment params: ' . json_encode($params));
+
+        try {
+            Log::info('Attempting to get Snap Token');
+            $snapToken = Snap::getSnapToken($params);
+            Log::info('Snap Token received: ' . $snapToken);
+
+            // Simpan informasi pesanan ke database
+            $pesanan = new PesananModel();
+            $pesanan->id_order = $orderId;
+            $pesanan->id = $user->id;
+            $pesanan->total_harga = $totalWithFees;
+            $pesanan->status = 'pending';
+            $pesanan->save();
+
+            Log::info('Order saved to database with ID: ' . $pesanan->id);
+
+            return response()->json([
+                'snap_token' => $snapToken,
+                'redirect_url' => Snap::createTransaction($params)->redirect_url,
+                'order_id' => $orderId
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Midtrans Error: ' . $e->getMessage());
+            Log::error('Midtrans Error Trace: ' . $e->getTraceAsString());
+            return response()->json([
+                'error' => 'Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.'
+            ], 500);
+        }
+    }
+
+    public function getSnapToken(Request $request)
+{
+    // Konfigurasi Midtrans
+    Config::$serverKey = config('services.midtrans.server_key');
+    Config::$isProduction = false;
+    Config::$isSanitized = true;
+    Config::$is3ds = true;
+
+    $params = [
+        'transaction_details' => [
+            'order_id' => 'ORDER-' . time(),
+            'gross_amount' => $request->total_harga,
+        ],
+        'customer_details' => [
+            'first_name' => auth()->user()->name,
+            'email' => auth()->user()->email,
+        ],
+    ];
+
+    try {
+        $snapToken = Snap::getSnapToken($params);
+        return response()->json(['snap_token' => $snapToken]);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+    }
+}
 }
